@@ -1,0 +1,1023 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Car Racing Game</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:linear-gradient(135deg,#101522,#202b42);
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+h1{
+ color:#ffd54a;
+ text-shadow:0 0 12px #ff9800;
+ margin:14px 0;
+}
+#wrap{width:min(96vw,520px);margin:auto}
+#hud{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:6px;
+ margin:10px 0;
+}
+.stat{
+ background:#293449;
+ padding:9px 4px;
+ border-radius:9px;
+ font-size:14px;
+ border:1px solid #53627c;
+}
+#game{
+ position:relative;
+ width:100%;
+ height:620px;
+ max-height:75vh;
+ min-height:440px;
+ background:linear-gradient(90deg,#22613a 0 15%,#333 15% 85%,#22613a 85%);
+ border:5px solid white;
+ border-radius:14px;
+ overflow:hidden;
+ box-shadow:0 0 22px #0009;
+}
+#road{
+ position:absolute;
+ inset:0 15%;
+ background:#383838;
+ overflow:hidden;
+}
+#road:before,#road:after{
+ content:"";
+ position:absolute;
+ top:0;bottom:0;
+ width:5px;
+ background:#fff;
+ z-index:2;
+}
+#road:before{left:0}
+#road:after{right:0}
+.lane{
+ position:absolute;
+ top:-100%;
+ height:300%;
+ width:6px;
+ left:50%;
+ background:repeating-linear-gradient(
+ to bottom,#fff 0 35px,transparent 35px 70px
+ );
+ animation:roadmove .55s linear infinite;
+}
+@keyframes roadmove{
+ to{transform:translateY(70px)}
+}
+.roadside{
+ position:absolute;
+ width:12px;
+ height:100%;
+ top:0;
+ background:repeating-linear-gradient(
+ to bottom,#f44336 0 35px,#fff 35px 70px
+ );
+}
+.roadside.left{left:0}
+.roadside.right{right:0}
+.car{
+ position:absolute;
+ width:48px;
+ height:82px;
+ border-radius:12px;
+ border:3px solid #111;
+ box-shadow:inset 0 10px #ffffff55,0 3px 6px #0009;
+ z-index:4;
+}
+.car:before{
+ content:"";
+ position:absolute;
+ left:8px;right:8px;
+ top:13px;height:24px;
+ background:#bde8ff;
+ border-radius:7px;
+}
+.car:after{
+ content:"";
+ position:absolute;
+ left:-6px;top:13px;
+ width:7px;height:18px;
+ background:#111;
+ box-shadow:49px 0 #111,0 42px #111,49px 42px #111;
+}
+#player{
+ bottom:25px;
+ left:calc(50% - 24px);
+ background:#e53935;
+}
+.enemy{top:-100px}
+.coin,.power{
+ position:absolute;
+ z-index:3;
+ border-radius:50%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-weight:bold;
+}
+.coin{
+ width:27px;height:27px;
+ background:gold;
+ color:#754900;
+ border:3px solid #fff18a;
+}
+.power{
+ width:36px;height:36px;
+ background:#29b6f6;
+ border:3px solid white;
+}
+#overlay{
+ position:absolute;
+ inset:0;
+ background:linear-gradient(135deg,#071323ed,#172b48ed);
+ z-index:10;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+}
+#overlay h2{
+ font-size:34px;
+ color:#ffd54a;
+ text-shadow:0 0 12px orange;
+}
+#overlay p{line-height:1.6}
+.hidden{display:none!important}
+button{
+ border:0;
+ border-radius:9px;
+ padding:11px 13px;
+ margin:4px;
+ background:linear-gradient(135deg,#ffca28,#ff9800);
+ color:#222;
+ font-weight:bold;
+ cursor:pointer;
+ box-shadow:0 3px 5px #0005;
+}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.panel{
+ background:#252f42;
+ border:1px solid #53627c;
+ border-radius:12px;
+ padding:11px;
+ margin:9px 0;
+}
+.panel h3{color:#ffd54a}
+.controls{
+ display:flex;
+ justify-content:center;
+ gap:22px;
+ touch-action:none;
+}
+.controls button{
+ font-size:22px;
+ min-width:110px;
+ padding:15px;
+}
+#fuelOuter{
+ height:14px;
+ background:#555;
+ border-radius:10px;
+ overflow:hidden;
+ margin:7px 0;
+}
+#fuelBar{
+ height:100%;
+ width:100%;
+ background:#4caf50;
+ transition:width .15s;
+}
+.shopItem{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ border-bottom:1px solid #555;
+ padding:7px;
+}
+.swatch{
+ width:25px;height:25px;
+ border:2px solid white;
+ border-radius:6px;
+ display:inline-block;
+ vertical-align:middle;
+}
+.small{font-size:12px;color:#ccc}
+#powerStatus{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:6px;
+ margin:7px 0;
+}
+.powerTag{
+ background:#164e72;
+ padding:6px 9px;
+ border-radius:7px;
+ font-size:12px;
+}
+#gameStats{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:7px;
+}
+#gameStats div{
+ background:#17243a;
+ padding:8px;
+ border-radius:8px;
+}
+@media(max-height:650px){
+ #game{height:440px}
+}
+@media(max-width:380px){
+ .stat{font-size:12px;padding:7px 2px}
+ button{padding:9px}
+}
+</style>
+</head>
+
+<body>
+<div id="wrap">
+
+<h1>🏎️ ULTIMATE CAR RACING</h1>
+
+<div id="hud">
+ <div class="stat">Score: <b id="score">0</b></div>
+ <div class="stat">Level: <b id="level">1</b></div>
+ <div class="stat">Lives: <b id="lives">3</b></div>
+ <div class="stat">Coins: <b id="coins">0</b></div>
+ <div class="stat">Best: <b id="best">0</b></div>
+ <div class="stat">Fuel: <b id="fuelText">100%</b></div>
+</div>
+
+<div id="powerStatus">
+ <span class="powerTag" id="shieldStatus">🛡 Shield: OFF</span>
+ <span class="powerTag" id="doubleStatus">🪙 Double: OFF</span>
+ <span class="powerTag" id="magnetStatus">🧲 Magnet: OFF</span>
+ <span class="powerTag" id="boostStatus">⚡ Boost: OFF</span>
+</div>
+
+<div id="game">
+ <div id="road">
+  <div class="roadside left"></div>
+  <div class="roadside right"></div>
+  <div class="lane"></div>
+ </div>
+
+ <div id="player" class="car"></div>
+
+ <div id="overlay">
+  <h2 id="overlayTitle">🏎️ CAR RACING</h2>
+  <p id="overlayText">
+   Welcome! Traffic se bacho, coins collect karo aur new cars unlock karo.
+  </p>
+  <button id="startBtn" onclick="startGame()">▶ PLAY GAME</button>
+  <p class="small">Keyboard: Arrow Keys / A-D</p>
+ </div>
+</div>
+
+<div id="fuelOuter">
+ <div id="fuelBar"></div>
+</div>
+
+<div class="controls">
+ <button id="leftBtn">⬅️ LEFT</button>
+ <button id="rightBtn">RIGHT ➡️</button>
+</div>
+
+<div class="panel">
+ <h3>🎮 Game Controls</h3>
+ <button onclick="pauseGame()">⏸ PAUSE</button>
+ <button onclick="resumeGame()">▶ RESUME</button>
+ <button onclick="activateBoost()">⚡ SPEED BOOST</button>
+ <button onclick="activateShield()">🛡 SHIELD</button>
+ <button onclick="refillFuel()">⛽ REFILL (20)</button>
+</div>
+
+<div class="panel">
+ <h3>🚘 Car Select & Shop</h3>
+ <div id="carList"></div>
+</div>
+
+<div class="panel">
+ <h3>🛠️ Car Upgrade</h3>
+ <div id="upgradeInfo"></div>
+ <button onclick="buyUpgrade('speed')">
+  Upgrade Speed (30 coins)
+ </button>
+ <button onclick="buyUpgrade('shield')">
+  Upgrade Shield (40 coins)
+ </button>
+</div>
+
+<div class="panel">
+ <h3>⚙️ Settings</h3>
+ <button onclick="toggleSound()">
+  Sound: <span id="soundLabel">ON</span>
+ </button>
+ <button onclick="toggleDifficulty()">
+  Difficulty: <span id="difficultyLabel">Normal</span>
+ </button>
+ <button onclick="showHelp()">❔ How to Play</button>
+ <button onclick="resetGameData()">Reset Saved Data</button>
+</div>
+
+<div class="panel">
+ <h3>🏆 Game Statistics</h3>
+ <div id="gameStats">
+  <div>Total Games: <b id="totalGames">0</b></div>
+  <div>Total Coins: <b id="totalCoins">0</b></div>
+ </div>
+</div>
+
+<p class="small">
+ Keyboard: ← → / A D | Mobile: LEFT / RIGHT
+</p>
+<p class="small">Ultimate Car Racing Game | Version 45.0</p>
+
+</div>
+
+<script>
+const game=document.getElementById('game');
+const player=document.getElementById('player');
+const $=id=>document.getElementById(id);
+
+const carOptions=[
+ {id:'red',name:'Red',color:'#e53935',price:0},
+ {id:'blue',name:'Blue',color:'#1976d2',price:0},
+ {id:'yellow',name:'Yellow',color:'#fdd835',price:0},
+ {id:'green',name:'Green',color:'#43a047',price:50},
+ {id:'purple',name:'Purple',color:'#8e24aa',price:80},
+ {id:'orange',name:'Orange',color:'#fb8c00',price:120},
+ {id:'cyan',name:'Cyan',color:'#00acc1',price:160}
+];
+
+function readNumber(key,fallback){
+ const value=Number(localStorage.getItem(key));
+ return Number.isFinite(value)?value:fallback;
+}
+
+function readCars(){
+ try{
+  const data=JSON.parse(
+   localStorage.getItem('ownedCars')||
+   '["red","blue","yellow"]'
+  );
+  return Array.isArray(data)?data:['red','blue','yellow'];
+ }catch(e){
+  return ['red','blue','yellow'];
+ }
+}
+
+let owned=readCars();
+let selected=localStorage.getItem('selectedCar')||'red';
+let coins=readNumber('gameCoins',0);
+let best=readNumber('bestScore',0);
+
+let score=0;
+let level=1;
+let lives=3;
+let fuel=100;
+let running=false;
+let paused=false;
+let playerX=.5;
+
+let enemies=[];
+let coinItems=[];
+
+let trafficTimer=0;
+let coinTimer=0;
+let powerTimer=0;
+
+let shieldUntil=0;
+let doubleUntil=0;
+let magnetUntil=0;
+let boostUntil=0;
+
+let speedUpgrade=readNumber('speedUpgrade',0);
+let shieldUpgrade=readNumber('shieldUpgrade',0);
+
+let soundOn=localStorage.getItem('soundOn')!=='false';
+let difficulty=localStorage.getItem('difficulty')||'Normal';
+let audioCtx=null;
+let lastTime=0;
+let raf=0;
+
+let totalGames=readNumber('totalGames',0);
+let totalCoins=readNumber('totalCoins',0);
+
+function save(){
+ localStorage.setItem('ownedCars',JSON.stringify(owned));
+ localStorage.setItem('selectedCar',selected);
+ localStorage.setItem('gameCoins',coins);
+ localStorage.setItem('bestScore',best);
+ localStorage.setItem('speedUpgrade',speedUpgrade);
+ localStorage.setItem('shieldUpgrade',shieldUpgrade);
+ localStorage.setItem('soundOn',soundOn);
+ localStorage.setItem('difficulty',difficulty);
+ localStorage.setItem('totalGames',totalGames);
+ localStorage.setItem('totalCoins',totalCoins);
+}
+
+function renderHUD(){
+ $('score').textContent=score;
+ $('level').textContent=level;
+ $('lives').textContent=lives;
+ $('coins').textContent=coins;
+ $('best').textContent=best;
+ $('fuelText').textContent=Math.ceil(fuel)+'%';
+ $('fuelBar').style.width=fuel+'%';
+
+ $('upgradeInfo').textContent=
+ `Speed Level: ${speedUpgrade}/5 | Shield Level: ${shieldUpgrade}/5`;
+
+ $('totalGames').textContent=totalGames;
+ $('totalCoins').textContent=totalCoins;
+
+ const now=Date.now();
+
+ $('shieldStatus').textContent=
+  now<shieldUntil?'🛡 Shield: ON':'🛡 Shield: OFF';
+
+ $('doubleStatus').textContent=
+  now<doubleUntil?'🪙 Double: ON (2X)':'🪙 Double: OFF';
+
+ $('magnetStatus').textContent=
+  now<magnetUntil?'🧲 Magnet: ON':'🧲 Magnet: OFF';
+
+ $('boostStatus').textContent=
+  now<boostUntil?'⚡ Boost: ON':'⚡ Boost: OFF';
+}
+
+function renderCars(){
+ $('carList').innerHTML='';
+
+ carOptions.forEach(c=>{
+  const row=document.createElement('div');
+  row.className='shopItem';
+
+  const left=document.createElement('span');
+  const swatch=document.createElement('span');
+  swatch.className='swatch';
+  swatch.style.background=c.color;
+
+  left.append(swatch,document.createTextNode(' '+c.name));
+
+  const action=document.createElement('button');
+
+  if(owned.includes(c.id)){
+   action.textContent=
+    selected===c.id?'SELECTED':'SELECT';
+
+   action.disabled=selected===c.id;
+   action.onclick=()=>selectCar(c.id);
+  }else{
+   action.textContent=`UNLOCK (${c.price})`;
+   action.disabled=coins<c.price;
+   action.onclick=()=>unlockCar(c.id);
+  }
+
+  row.append(left,action);
+  $('carList').append(row);
+ });
+}
+
+function selectCar(id){
+ if(!owned.includes(id))return;
+
+ selected=id;
+ const car=carOptions.find(c=>c.id===id);
+
+ if(car)player.style.background=car.color;
+
+ save();
+ renderCars();
+ sound(520);
+}
+
+function unlockCar(id){
+ const c=carOptions.find(x=>x.id===id);
+
+ if(!c||owned.includes(id)||coins<c.price)return;
+
+ coins-=c.price;
+ owned.push(id);
+
+ save();
+ renderHUD();
+ renderCars();
+ selectCar(id);
+}
+
+function buyUpgrade(type){
+ const cost=type==='speed'?30:40;
+
+ if(coins<cost){
+  alert('Coins kam hain!');
+  return;
+ }
+
+ if(type==='speed'&&speedUpgrade>=5){
+  alert('Speed upgrade maximum ho gaya!');
+  return;
+ }
+
+ if(type==='shield'&&shieldUpgrade>=5){
+  alert('Shield upgrade maximum ho gaya!');
+  return;
+ }
+
+ coins-=cost;
+
+ if(type==='speed')speedUpgrade++;
+ else shieldUpgrade++;
+
+ save();
+ renderHUD();
+ renderCars();
+ sound(650);
+}
+
+function sound(freq=440){
+ if(!soundOn)return;
+
+ try{
+  audioCtx=audioCtx||
+   new(window.AudioContext||window.webkitAudioContext)();
+
+  if(audioCtx.state==='suspended')audioCtx.resume();
+
+  const o=audioCtx.createOscillator();
+  const g=audioCtx.createGain();
+
+  o.frequency.value=freq;
+  g.gain.value=.035;
+
+  o.connect(g);
+  g.connect(audioCtx.destination);
+
+  o.start();
+  o.stop(audioCtx.currentTime+.08);
+ }catch(e){}
+}
+
+function toggleSound(){
+ soundOn=!soundOn;
+ $('soundLabel').textContent=soundOn?'ON':'OFF';
+ save();
+ sound(500);
+}
+
+function toggleDifficulty(){
+ difficulty=
+  difficulty==='Normal'?'Easy':
+  difficulty==='Easy'?'Hard':'Normal';
+
+ $('difficultyLabel').textContent=difficulty;
+ save();
+}
+
+function showHelp(){
+ alert(
+  'Arrow keys ya A/D se car chalao. '+
+  'Dusri cars se bacho aur coins collect karo. '+
+  'Coins se cars unlock aur upgrades kharido. '+
+  'Power coins se Shield, Magnet aur Double Coins milte hain. '+
+  'Fuel khatam hone se pehle refill karo.'
+ );
+}
+
+function resetGameData(){
+ if(!confirm('Kya aap apna saved game data reset karna chahte hain?'))return;
+
+ [
+  'ownedCars','selectedCar','gameCoins','bestScore',
+  'speedUpgrade','shieldUpgrade','totalGames','totalCoins'
+ ].forEach(k=>localStorage.removeItem(k));
+
+ location.reload();
+}
+
+function clearObjects(){
+ enemies.forEach(e=>e.el.remove());
+ coinItems.forEach(c=>c.el.remove());
+ enemies=[];
+ coinItems=[];
+}
+
+function startGame(){
+ cancelAnimationFrame(raf);
+ clearObjects();
+
+ score=0;
+ level=1;
+ lives=3;
+ fuel=100;
+ playerX=.5;
+
+ trafficTimer=0;
+ coinTimer=0;
+ powerTimer=0;
+
+ shieldUntil=0;
+ doubleUntil=0;
+ magnetUntil=0;
+ boostUntil=0;
+
+ paused=false;
+ running=true;
+
+ totalGames++;
+ save();
+
+ player.style.left='calc(50% - 24px)';
+
+ const selectedCar=carOptions.find(c=>c.id===selected);
+ player.style.background=selectedCar?selectedCar.color:'#e53935';
+
+ $('overlay').classList.add('hidden');
+ $('startBtn').onclick=startGame;
+ $('startBtn').textContent='PLAY GAME';
+
+ renderHUD();
+
+ lastTime=performance.now();
+ raf=requestAnimationFrame(loop);
+}
+
+function endGame(msg='GAME OVER'){
+ running=false;
+ paused=false;
+
+ cancelAnimationFrame(raf);
+
+ if(score>best)best=score;
+
+ save();
+ renderHUD();
+
+ $('overlayTitle').textContent=msg;
+ $('overlayText').innerHTML=
+  `🏆 Your Score: ${score}<br>`+
+  `⭐ Best Score: ${best}<br>`+
+  `🪙 Coins: ${coins}<br>`+
+  `Level: ${level}`;
+
+ $('startBtn').textContent='🔄 PLAY AGAIN';
+ $('startBtn').onclick=startGame;
+
+ $('overlay').classList.remove('hidden');
+ sound(180);
+}
+
+function pauseGame(){
+ if(!running||paused)return;
+
+ paused=true;
+ cancelAnimationFrame(raf);
+
+ $('overlayTitle').textContent='⏸ GAME PAUSED';
+ $('overlayText').textContent=
+  'Resume dabakar game continue karo.';
+
+ $('startBtn').textContent='▶ RESUME';
+ $('startBtn').onclick=resumeGame;
+
+ $('overlay').classList.remove('hidden');
+}
+
+function resumeGame(){
+ if(!running||!paused)return;
+
+ paused=false;
+ $('overlay').classList.add('hidden');
+
+ $('startBtn').textContent='PLAY GAME';
+ $('startBtn').onclick=startGame;
+
+ lastTime=performance.now();
+ raf=requestAnimationFrame(loop);
+}
+
+function move(dir){
+ if(!running||paused)return;
+
+ playerX=Math.max(.22,Math.min(.78,playerX+dir*.055));
+
+ player.style.left=
+  `calc(${playerX*100}% - 24px)`;
+}
+
+function setupHoldButton(id,dir){
+ const btn=$(id);
+
+ let interval=null;
+
+ function stop(){
+  if(interval){
+   clearInterval(interval);
+   interval=null;
+  }
+ }
+
+ btn.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  move(dir);
+  stop();
+  interval=setInterval(()=>move(dir),90);
+ });
+
+ ['pointerup','pointerleave','pointercancel'].forEach(event=>{
+  btn.addEventListener(event,stop);
+ });
+
+ window.addEventListener('blur',stop);
+}
+
+setupHoldButton('leftBtn',-1);
+setupHoldButton('rightBtn',1);
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a'){
+  e.preventDefault();
+  move(-1);
+ }
+
+ if(e.key==='ArrowRight'||e.key.toLowerCase()==='d'){
+  e.preventDefault();
+  move(1);
+ }
+
+ if(e.key===' '){
+  e.preventDefault();
+  if(paused)resumeGame();
+  else pauseGame();
+ }
+});
+
+function makeEnemy(){
+ const el=document.createElement('div');
+ el.className='car enemy';
+
+ const colors=[
+  '#1976d2',
+  '#43a047',
+  '#8e24aa',
+  '#fb8c00'
+ ];
+
+ el.style.background=
+  colors[Math.floor(Math.random()*colors.length)];
+
+ const x=.25+Math.random()*.5;
+
+ el.style.left=`calc(${x*100}% - 24px)`;
+ game.append(el);
+
+ enemies.push({
+  el:el,
+  x:x,
+  y:-95,
+  speed:2+level*.25
+ });
+}
+
+function makeCoin(kind='coin'){
+ const el=document.createElement('div');
+
+ el.className=kind==='coin'?'coin':'power';
+
+ el.textContent=
+  kind==='coin'?'$':
+  kind==='double'?'2X':
+  kind==='magnet'?'🧲':'🛡';
+
+ game.append(el);
+
+ coinItems.push({
+  el:el,
+  x:.25+Math.random()*.5,
+  y:-35,
+  kind:kind
+ });
+}
+
+function hit(a,b){
+ return Math.abs(a.x-b.x)<.105&&
+        Math.abs(a.y-b.y)<.12;
+}
+
+function collect(item){
+ if(item.kind==='coin'){
+  const amount=doubleUntil>Date.now()?2:1;
+  coins+=amount;
+  totalCoins+=amount;
+  save();
+  sound(760);
+ }
+
+ if(item.kind==='double'){
+  doubleUntil=Date.now()+10000;
+  sound(800);
+ }
+
+ if(item.kind==='magnet'){
+  magnetUntil=Date.now()+10000;
+  sound(700);
+ }
+
+ if(item.kind==='shield'){
+  shieldUntil=Date.now()+5000+shieldUpgrade*1000;
+  sound(650);
+ }
+
+ item.el.remove();
+ renderHUD();
+}
+
+function activateBoost(){
+ if(!running||paused)return;
+
+ boostUntil=Date.now()+5000;
+ renderHUD();
+ sound(900);
+}
+
+function activateShield(){
+ if(!running||paused)return;
+
+ shieldUntil=Date.now()+5000+shieldUpgrade*1000;
+ renderHUD();
+ sound(650);
+}
+
+function refillFuel(){
+ if(coins<20){
+  alert('Refill ke liye 20 coins chahiye.');
+  return;
+ }
+
+ if(fuel>=100){
+  alert('Fuel already full hai.');
+  return;
+ }
+
+ coins-=20;
+ fuel=100;
+
+ save();
+ renderHUD();
+ renderCars();
+ sound(600);
+}
+
+function loop(now){
+ if(!running||paused)return;
+
+ const dt=Math.min((now-lastTime)/16.67,2);
+ lastTime=now;
+
+ const base=
+  (difficulty==='Easy'?2.2:
+   difficulty==='Hard'?4.2:3.1)
+  +level*.18+speedUpgrade*.12;
+
+ const speed=
+  base*(boostUntil>Date.now()?1.6:1);
+
+ fuel=Math.max(0,fuel-.018*dt);
+
+ if(fuel<=0){
+  renderHUD();
+  endGame('⛽ FUEL FINISHED');
+  return;
+ }
+
+ trafficTimer+=dt;
+ coinTimer+=dt;
+ powerTimer+=dt;
+
+ if(trafficTimer>Math.max(30,90-level*3)){
+  makeEnemy();
+  trafficTimer=0;
+ }
+
+ if(coinTimer>65){
+  makeCoin('coin');
+  coinTimer=0;
+ }
+
+ if(powerTimer>260){
+  makeCoin(
+   ['double','magnet','shield'][
+    Math.floor(Math.random()*3)
+   ]
+  );
+  powerTimer=0;
+ }
+
+ const p={x:playerX,y:.83};
+
+ for(let i=enemies.length-1;i>=0;i--){
+  const e=enemies[i];
+
+  e.y+=e.speed*dt*speed/3;
+  e.el.style.top=e.y+'px';
+
+  if(hit(p,{x:e.x,y:e.y/game.clientHeight})){
+   if(shieldUntil>Date.now()){
+    e.y=game.clientHeight+100;
+   }else{
+    lives--;
+    e.y=game.clientHeight+100;
+    sound(120);
+
+    if(lives<=0){
+     renderHUD();
+     endGame();
+     return;
+    }
+   }
+  }
+
+  if(e.y>game.clientHeight+100){
+   e.el.remove();
+   enemies.splice(i,1);
+   score+=1;
+  }
+ }
+
+ for(let i=coinItems.length-1;i>=0;i--){
+  const c=coinItems[i];
+
+  c.y+=2.4*dt*speed/3;
+
+  if(magnetUntil>Date.now()&&c.kind==='coin'){
+   c.x+=(playerX-c.x)*.055*dt;
+   c.y+=(game.clientHeight*.83-c.y)*.035*dt;
+  }
+
+  c.el.style.left=`calc(${c.x*100}% - 14px)`;
+  c.el.style.top=c.y+'px';
+
+  if(hit(p,{x:c.x,y:c.y/game.clientHeight})){
+   collect(c);
+   coinItems.splice(i,1);
+   continue;
+  }
+
+  if(c.y>game.clientHeight+40){
+   c.el.remove();
+   coinItems.splice(i,1);
+  }
+ }
+
+ score+=Math.max(0,Math.floor(dt*.08));
+ level=1+Math.floor(score/100);
+
+ if(score>best){
+  best=score;
+  localStorage.setItem('bestScore',best);
+ }
+
+ renderHUD();
+
+ raf=requestAnimationFrame(loop);
+}
+
+function initialize(){
+ if(!carOptions.some(c=>c.id===selected)){
+  selected='red';
+ }
+
+ if(!owned.includes('red'))owned.push('red');
+
+ const car=carOptions.find(c=>c.id===selected);
+ player.style.background=car.color;
+
+ $('soundLabel').textContent=soundOn?'ON':'OFF';
+ $('difficultyLabel').textContent=difficulty;
+
+ renderHUD();
+ renderCars();
+ save();
+}
+
+initialize();
+</script>
+</body>
+</html>
