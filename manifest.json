@@ -4,10 +4,22 @@
   "display": "standalone",
   "name": "Car Racing Game",
   "orientation": "any",
-  "scope": "/",
+  "scope": "/car-racing-game/",
   "short_name": "Car Racing",
-  "start_url": "/",
+  "start_url": "/car-racing-game/",
   "theme_color": "#ffd54a",
   "id": "car-racing-game",
-  "description": "A fun and exciting car racing game."
+  "description": "A fun and exciting car racing game.",
+  "icons": [
+    {
+      "src": "icons/launchericon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
