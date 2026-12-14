@@ -1,0 +1,13 @@
+{
+  "background_color": "#171923",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Car Racing Game",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Car Racing",
+  "start_url": "/",
+  "theme_color": "#ffd54a",
+  "id": "car-racing-game",
+  "description": "A fun and exciting car racing game."
+}
